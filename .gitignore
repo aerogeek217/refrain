@@ -1,0 +1,10 @@
+# Local logs and OS metadata
+*.log
+.DS_Store
+Thumbs.db
+
+# Local test environments
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/

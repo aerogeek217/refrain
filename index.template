@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refrain</title>
+<style>
+body:not(.ready){margin:0;background:#060611;color:#fbebdc}
+body:not(.ready)>:not(#startup):not(#sky){display:none!important}
+body:not(.ready)>#sky{visibility:hidden}
+#startup{position:fixed;inset:0;z-index:20;display:grid;align-content:center;justify-items:center;padding:30px;text-align:center;font:16px/1.6 "Segoe UI",sans-serif;background:radial-gradient(ellipse at center,#24182d,#060611 70%)}
+#startup strong{font:300 26px "Segoe UI",sans-serif}
+#startup p{max-width:440px;color:#ded6e0}
+</style>
+<link rel="stylesheet" href="sky.css">
+</head>
+<body>
+<div id="startup"><strong>Refrain</strong><p>Opening the visualizer…<br>If this screen stays here, open <b>index.html</b> in Edge or Chrome from File Explorer. Some previews block app scripts.</p></div>
+<canvas id="sky" aria-label="Musical world. Drag to look around, scroll to travel and press R to return home."></canvas>
+<div id="controls">
+<div id="hud">
+<header>
+  <div class="row" id="tools">
+    <button id="source" title="Music and sound response" aria-expanded="false" aria-controls="sources"><canvas aria-hidden="true"></canvas>Music</button>
+    <button id="view" title="Display options" aria-expanded="false" aria-controls="display"><canvas aria-hidden="true"></canvas>Display</button>
+  </div>
+</header>
+<section id="display" hidden>
+  <button id="resolution" class="choice" value="0" aria-controls="resChoices" aria-expanded="false">Resolution <span>Native</span></button>
+  <div class="choices" id="resChoices" hidden role="group" aria-label="Resolution"></div>
+  <small id="drawSize" aria-label="Drawing resolution"></small>
+  <button id="detail" aria-pressed="false">High detail</button>
+  <button id="vr" aria-pressed="false">Enter VR</button>
+  <button id="full">Fullscreen <kbd>F</kbd></button>
+  <button id="hide">Hide controls <kbd>H</kbd></button>
+</section>
+<section id="sources" hidden aria-label="Music">
+  <div id="transport" class="row">
+    <button id="listen" title="Play or pause (Space)"><svg viewBox="0 0 24 24"><path id="glyph" fill="currentColor" d="M6 4L20 12L6 20Z"/></svg><span>Play demo</span></button>
+    <button id="resetAudio" title="Close track" aria-label="Close track" hidden>×</button>
+  </div>
+  <button id="demo" hidden>Play demo</button>
+  <button id="open">Open track…</button><input type="file" id="file" accept="audio/*" hidden>
+  <button id="mic">Live input</button>
+  <button id="desktop">Desktop audio…</button>
+  <small>Include audio when sharing.</small>
+  <label id="response" title="Adjust the scene’s reaction to sound, even with Follow music off">Sound response <output id="gain">100%</output>
+    <input id="impact" aria-label="Sound response" type="range" min="0" max="2" step=".01" value="1">
+  </label>
+</section>
+<div id="horizon">
+  <div id="instrument">
+    <section id="worldPanel" hidden>
+      <div id="worldChoices" class="row" role="group" aria-label="World settings">
+        <button id="showWorlds" aria-controls="aboutWorld" aria-pressed="true">World</button>
+        <button id="showBackdrops" aria-controls="skies skyLevel" aria-pressed="false">Background</button>
+      </div>
+      <div id="aboutWorld" role="group" aria-label="World" hidden></div>
+      <div id="skies" role="group" aria-label="Background" hidden></div>
+      <label id="skyLevel" class="row" hidden>Opacity
+        <input id="skyOpacity" type="range" aria-label="Background opacity" min="0" max="1" step=".01" value="1">
+        <output id="skyPercent" for="skyOpacity">100%</output>
+      </label>
+    </section>
+    <div id="padShell" hidden>
+      <small id="mapHint" hidden></small>
+      <canvas id="map" aria-describedby="mapHint" tabindex="0" aria-label="Morph map"></canvas>
+      <div id="shaping">
+        <div class="row padTools rates">
+          <label title="Sets the pace of the surface animation and loop playback">Shape speed <input id="pace" type="range" min="0" max="2" step=".01"><output id="rate"></output></label>
+          <label id="driftRate" hidden>Drift speed <input id="driftSpeed" type="range" min="0" max="3" step=".05" value="1"><output id="driftValue"></output></label>
+        </div>
+        <div class="row padTools">
+          <button id="drift" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15C6 3 21 4 21 11C21 19 7 20 7 13C7 9 12 9 14 11"/></svg>Drift through shapes</button>
+          <button id="path"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12C-3 -5 -3 29 12 12C27 -5 27 29 12 12Z"/></svg><span>Draw loop</span></button>
+        </div>
+      </div>
+      <div id="flying" hidden>
+        <div class="row padTools" id="cameraRate"><label title="Controls how fast the camera travels along its path">Camera speed <input type="range" id="camSpeed" min="0" max="2" step=".01" value=".86"><output id="cameraValue"></output></label></div>
+        <div class="row padTools"><button id="free">Fly with keys</button><button id="home" title="Return to a still, centered view (R)">Reset camera</button></div>
+      </div>
+      <span id="tooltip" hidden></span>
+    </div>
+    <div id="tone" hidden>
+      <div id="swatches">
+        <div id="orbit" role="group" aria-label="Palette"></div>
+        <div class="row">
+          <button id="editInk" aria-controls="editor" aria-label="Edit colors" title="Edit colors"><span id="inkName">World colors</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L5.4 15 17 3.4Q18.5 2 20.4 4T20.5 7L9 18.6Z M15 5.4L18.6 9M5.4 15L9 18.6"/></svg></button>
+          <button id="customize" aria-controls="editor" title="Start with the current colors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V21M3 12H21"/></svg>New palette</button>
+          <button id="manageInks" aria-controls="paletteShelf" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7Q12 2 22 7M2 13Q12 8 22 13M2 19Q12 14 22 19"/><circle cx="7" cy="5" r="1.6"/><circle cx="16" cy="11" r="1.6"/><circle cx="10" cy="16.5" r="1.6"/></svg>Manage</button>
+        </div>
+      </div>
+      <section id="paletteShelf" aria-label="Manage palettes" hidden>
+        <div class="row" id="inkFilters">
+          <button data-inks="all">Active</button><button data-inks="fav">Shortlist</button>
+          <button data-inks="out">Set aside</button><button id="closeInks">Done</button>
+        </div>
+        <div id="inkList"></div>
+      </section>
+      <section id="editor" aria-label="New palette" hidden>
+        <input id="paletteName" type="text" placeholder="Name this palette" aria-label="Palette name" autocomplete="off" maxlength="50">
+        <div id="stops" role="group" aria-label="Palette colors"></div>
+        <div id="channels">
+          <label>Hue <input id="hue" type="range" min="0" max="360"></label>
+          <label>Saturation <input id="sat" type="range" min="0" max="100"></label>
+          <label>Brightness <input id="value" type="range" min="0" max="100"></label>
+        </div>
+        <div class="row" id="inkActions">
+          <button id="cancelInk"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M15 15L29 29M29 15L15 29"/></svg>Cancel</button>
+          <button id="applyInk"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M12 22Q16 25 20 30Q26 19 33 14"/></svg><span>Save palette</span></button>
+        </div>
+      </section>
+    </div>
+    <section id="followPanel" hidden aria-label="Follow music">
+      <canvas id="waves" aria-hidden="true"></canvas>
+      <button id="followToggle" role="switch" aria-checked="false" aria-label="Follow music"></button>
+      <input type="checkbox" id="driveShape" aria-label="Shape &amp; style" checked>
+      <input type="checkbox" id="driveFlight" aria-label="Flight" checked>
+      <input type="checkbox" id="driveMood" aria-label="Mood" checked>
+      <input type="checkbox" id="driveScene" aria-label="Switch worlds">
+      <input id="sensitivity" aria-label="Sensitivity" type="range" min="0" max="1" step=".01" value=".58">
+    </section>
+    <nav aria-label="Instruments">
+      <button id="library" aria-expanded="false" aria-controls="shelf" title="Browse presets (L)">Presets</button>
+      <i id="divider" aria-hidden="true"></i>
+      <canvas id="ribbon" aria-hidden="true"></canvas>
+      <button id="world" data-tab="world" title="World (5) · Scroll to change worlds" aria-expanded="false" aria-controls="worldPanel">
+        <span id="name">World</span>
+      </button>
+      <button data-tab="shape" aria-controls="padShell" title="Shape and style (1)">Shape &amp; style</button>
+      <button data-tab="flight" aria-controls="padShell" title="Flight (2)">Flight</button>
+      <button data-tab="mood" aria-controls="padShell" title="Mood (3) · Motion intensity and surface ripples">Mood</button>
+      <button data-tab="tone" aria-controls="tone" title="Palette (4)">Palette</button>
+      <button id="auto" data-tab="music" aria-expanded="false" aria-controls="followPanel" title="Follow music (6)"><span id="autoLabel">Follow music</span></button>
+    </nav>
+  </div>
+</div>
+</div>
+<aside id="shelf" hidden>
+  <template id="bookmarkIcon"><svg viewBox="0 0 18 24"><path d="M3 3 Q9 1 15 3L15 21L9 16L3 21Z"/></svg></template>
+  <div class="row title"><span>Presets</span><button id="closeShelf" aria-label="Close presets">×</button></div>
+  <form id="save">
+    <input type="text" id="nickname" placeholder="Name this preset" maxlength="50" aria-label="Name">
+    <button id="saveAs" type="submit">Save</button>
+  </form>
+  <div id="filters" class="row"><button data-filter="all">Active <small></small></button><button data-filter="fav">Shortlist <small></small></button><button data-filter="out">Set aside <small></small></button></div>
+  <div id="decision" hidden role="group" aria-label="Confirm change">
+    <span></span><button id="cancelChange">Cancel</button><button id="doChange"></button>
+  </div>
+  <div id="entries"></div>
+  <footer><div class="row"><button id="shortOnly">Travel shortlist only</button><button id="export">Export</button><button id="import">Import</button></div>
+    <input type="file" accept=".json,application/json" hidden id="importFile"></footer>
+</aside>
+<button id="unhide" hidden>Show controls · H</button>
+<div id="msg" role="status" hidden></div>
+</div>
+<script src="sound.js"></script><script src="atlas.js"></script><script src="backdrops.js"></script><script src="scene.js"></script><script src="flight.js"></script><script src="gestures.js"></script><script src="scenes.js"></script><script src="collection.js"></script><script src="light.js"></script><script src="renderer.js"></script><script src="palette.js"></script><script src="follow.js"></script><script src="studio.js"></script>
+</body>
+</html>
